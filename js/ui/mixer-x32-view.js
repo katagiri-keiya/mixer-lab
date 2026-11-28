@@ -250,7 +250,9 @@ export function channelStrip(view, def, i, ui, rerender) {
   const member = (s) => (a ? !!(a.type === "dca" ? ch(s).dca : ch(s).mgrp)?.[slot] : false);
   const sel = selButton({
     lit: a ? member(store.state) : isSel(ui, "ch", i),
-    label: a ? `Channel ${n}: ${member(store.state) ? "take out of" : "add to"} ${a.type === "dca" ? "DCA" : "mute group"} ${a.n}` : `Select channel ${n}`,
+    label: a
+      ? translate(member(store.state) ? "ui.x32AssignRemove" : "ui.x32AssignAdd", member(store.state) ? "Channel {channel}: take out of {group}" : "Channel {channel}: add to {group}", { channel: n, group: `${a.type === "dca" ? "DCA" : "mute group"} ${a.n}` })
+      : translate("ui.y96SelectChannel", "Select channel {channel}", { channel: n }),
     onPress: () => {
       if (a) store.setChannel(i, `${a.type}.${slot}`, !member(store.state));
       else ui.sel = { kind: "ch", i };

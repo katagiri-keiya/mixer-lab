@@ -168,7 +168,7 @@ function selectedChannel(view, def, ui, rerender) {
   box.appendChild(block("AUX SEND", row("dm-bank", el("span", "dg-note", "BANK"), ...bankKeys), ...sends));
 
   // PAN and ROUTING: the channel to STEREO and/or any of BUS 1–8.
-  const routeKeys = BUSES.map((b, k) => button(view, { label: String(k + 1), tone: "assign", get: (s) => ch(s).sends[b] >= 0.5, onPress: () => store.setChannel(i, `sends.${b}`, ch(store.state).sends[b] >= 0.5 ? 0 : 1), aria: (s) => `${name} to BUS ${k + 1}: ${ch(s).sends[b] >= 0.5 ? "on" : "off"}` }));
+  const routeKeys = BUSES.map((b, k) => button(view, { label: String(k + 1), tone: "assign", get: (s) => ch(s).sends[b] >= 0.5, onPress: () => store.setChannel(i, `sends.${b}`, ch(store.state).sends[b] >= 0.5 ? 0 : 1), aria: (s) => translate("ui.dmBusAssign", "{channel} to BUS {bus}: {state}", { channel: name, bus: k + 1, state: ch(s).sends[b] >= 0.5 ? translate("ui.stateOn", "on") : translate("ui.stateOff", "off") }) }));
   box.appendChild(
     block(
       "PAN · ROUTING",
@@ -382,7 +382,7 @@ function channelStrip(view, def, i, ui, rerender) {
         ? translate("ui.groupChannelRemove", "Channel {channel}: take out of {group}", vars)
         : translate("ui.groupChannelAdd", "Channel {channel}: add to {group}", vars));
     } });
-  } else sel.setAttribute("aria-label", `Select channel ${c.label}`);
+  } else sel.setAttribute("aria-label", translate("ui.dmSelectChannel", "Select channel {channel}", { channel: c.label }));
   sel.addEventListener("click", () => {
     if (a) {
       const join = !member(store.state);
@@ -402,7 +402,7 @@ function channelStrip(view, def, i, ui, rerender) {
     ui.fmode === "aux"
       ? fader(view, { label: "", sheetLabel: () => translate("ui.channelSendSheet", "Ch {channel} {bus} send", { channel: c.label, bus: def.sends[ui.aux].label }), defaultValue: 0, tone: "aux1", format: lawFormat(LAWS.level), get: (s) => ch(s).sends[ui.aux], onInput: (v) => store.setChannel(i, `sends.${ui.aux}`, v) })
       : fader(view, { label: "", sheetLabel: `Ch ${c.label} fader`, format: lawFormat(levelLaw(def)), get: (s) => ch(s).level, onInput: (v) => setLevel(view, i, v) });
-  const solo = button(view, { label: "SOLO", tone: "pfl", get: (s) => ch(s).solo, onPress: () => store.setChannel(i, "solo", !ch(store.state).solo), aria: (s) => `Channel ${c.label} SOLO: ${ch(s).solo ? "on" : "off"}` });
+  const solo = button(view, { label: "SOLO", tone: "pfl", get: (s) => ch(s).solo, onPress: () => store.setChannel(i, "solo", !ch(store.state).solo), aria: (s) => translate("ui.dmSolo", "Channel {channel} SOLO: {state}", { channel: c.label, state: ch(s).solo ? translate("ui.stateOn", "on") : translate("ui.stateOff", "off") }) });
   // ON is lit while the channel is on. Its mute group's ON keys follow it.
   const onKey = button(view, { label: "ON", tone: "on", small: false, get: (s) => ch(s).enabled, onPress: () => setOn(view, i, !ch(store.state).enabled), aria: (s) => `Channel ${c.label} ON: ${ch(s).enabled ? "lit, the channel is on" : "dark, the channel is off"}` });
   // The fluorescent display: routing and groups.

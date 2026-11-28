@@ -494,7 +494,11 @@ export class MixerView {
         b.el.setAttribute(
           "aria-label",
           b.inputAria?.(channel, c.input, name, problem) ??
-          `Channel ${channel} input: ${src ? `${name}${c.input.stereo ? ", on the stereo line input" : c.input.path === "line" ? ", on the line input" : ", on the mic input"}` : "nothing patched"}${warn ? ". Problem: " + problem.replace(/[.!]$/, "") : ""}. Tap to patch.`,
+          translate("ui.ariaInput", "Channel {channel} input: {description}{problem}. Tap to patch.", {
+            channel,
+            description: src ? `${name}${c.input.stereo ? translate("ui.inputStereo", ", on the stereo line input") : c.input.path === "line" ? translate("ui.inputLine", ", on the line input") : translate("ui.inputMic", ", on the mic input")}` : translate("ui.inputNothing", "nothing patched"),
+            problem: warn ? ` ${translate("ui.inputProblem", ". Problem: {problem}", { problem: problem.replace(/[.!]$/, "") })}` : "",
+          }),
         );
         b.el.title = warn ? problem : src ? `${name} · ${src.device}`
           : b.inputAria && language() === "ja" ? translate("ui.tapToPatch", "Tap to patch a source") : "Tap to patch a source";

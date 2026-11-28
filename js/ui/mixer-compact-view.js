@@ -124,8 +124,8 @@ function buildStrip(view, def, i) {
         ? knob(view, { label: "HPF", sheetLabel: () => translate("ui.channelHpfSheet", "Ch {channel} high-pass filter", { channel: n }), defaultValue: 0, tone: "eq", format: (v) => (v <= 0.02 ? "off" : `${Math.round(c.hpf.min + (c.hpf.max - c.hpf.min) * Math.max(0, (v - 0.05) / 0.95))} Hz`), onInput: set("hpf") }, (s) => ch(s).hpf)
         : null,
     polarity: () => (c.polarity ? button(view, { label: "Ø", get: (s) => ch(s).polarity, onPress: flip("polarity"), aria: (s) => {
-      const reversed = ch(s).polarity, english = `Channel ${n} polarity: ${reversed ? "reversed" : "normal"}`;
-      return def.tone ? translate("ui.sd442Polarity", english, { n, state: reversed ? translate("ui.sd442PolarityReverse", "reversed") : translate("ui.sd442PolarityNormal", "normal") }) : english;
+      const reversed = ch(s).polarity;
+      return translate("ui.compactPolarity", "Channel {channel} polarity: {state}", { channel: n, state: reversed ? translate("ui.stateReversed", "reversed") : translate("ui.stateNormal", "normal") });
     } }) : null),
     limitLed: () => {
       if (!c.limiter) return null;
@@ -156,9 +156,9 @@ function buildStrip(view, def, i) {
     stMono: () => (c.stMono ? pushSwitch(view, { up: "ST", down: "MONO", get: (s) => ch(s).stMono, onPress: flip("stMono"), aria: (s) => `Channel ${n} ST/MONO switch: ${ch(s).stMono ? "MONO (pushed in)" : "ST (out)"}` }) : null),
     mute: () =>
       c.mute
-        ? button(view, { label: c.mute === "alt" ? "MUTE/ALT" : "MUTE", tone: "mute", small: false, get: (s) => !ch(s).enabled, onPress: () => store.setChannel(i, "enabled", !ch(store.state).enabled), aria: (s) => `Channel ${n} ${c.mute === "alt" ? "MUTE / ALT 3-4" : "MUTE"}: ${ch(s).enabled ? "off" : c.mute === "alt" ? "on, sent to ALT 3-4 instead of MAIN" : "on"}` })
+        ? button(view, { label: c.mute === "alt" ? "MUTE/ALT" : "MUTE", tone: "mute", small: false, get: (s) => !ch(s).enabled, onPress: () => store.setChannel(i, "enabled", !ch(store.state).enabled), aria: (s) => translate("ui.compactMute", "Channel {channel} {label}: {state}", { channel: n, label: c.mute === "alt" ? "MUTE / ALT 3-4" : "MUTE", state: ch(s).enabled ? translate("ui.stateOff", "off") : c.mute === "alt" ? translate("ui.compactAltMuteOn", "on, sent to ALT 3-4 instead of MAIN") : translate("ui.stateOn", "on") }) })
         : null,
-    solo: () => (c.solo ? button(view, { label: def.solo.label || "SOLO", tone: "pfl", get: (s) => ch(s).solo, onPress: flip("solo"), aria: (s) => `Channel ${n} SOLO (PFL): ${onOff(ch(s).solo)}` }) : null),
+    solo: () => (c.solo ? button(view, { label: def.solo.label || "SOLO", tone: "pfl", get: (s) => ch(s).solo, onPress: flip("solo"), aria: (s) => translate("ui.ariaSolo", "Channel {channel} SOLO: {state}", { channel: n, state: ch(s).solo ? translate("ui.stateSoloOn", "on, in the PHONES") : translate("ui.stateOff", "off") }) }) : null),
     peak: () => {
       if (!c.peak) return null;
       const l = led("led-ol", def.peakLabel || "PEAK");
@@ -195,7 +195,7 @@ function buildStrip(view, def, i) {
           ? row(
               "cm-send-pre",
               knob(view, { label: d.label, sheetLabel: `Ch ${n} ${d.label} send`, defaultValue: 0, tone: "aux1", format: lawFormat(LAWS[d.law]), onInput: set(`sends.${sid}`) }, (s) => ch(s).sends[sid]),
-              button(view, { label: "PRE", tone: "pfl", get: (s) => ch(s).pre, onPress: flip("pre"), aria: (s) => `Channel ${n} ${d.label} PRE: ${ch(s).pre ? "on, before the fader" : "off, after the fader (and cut by MUTE)"}` }),
+              button(view, { label: "PRE", tone: "pfl", get: (s) => ch(s).pre, onPress: flip("pre"), aria: (s) => translate("ui.compactPre", "Channel {channel} {send} PRE: {state}", { channel: n, send: d.label, state: ch(s).pre ? translate("ui.compactPreOn", "on, before the fader") : translate("ui.compactPreOff", "off, after the fader (and cut by MUTE)") }) }),
             )
           : knob(view, { label: d.label, sheetLabel: `Ch ${n} ${d.label} send`, defaultValue: 0, tone: d.bus === "aux2" ? "aux2" : d.bus === "reverb" ? "eq" : "aux1", format: lawFormat(LAWS[d.law]), onInput: set(`sends.${sid}`) }, (s) => ch(s).sends[sid]);
   }
@@ -326,7 +326,7 @@ function buildMaster(view, def) {
           ? button(view, { label: "TO CR/PHONES", get: (s) => s.channels[t].toCr, onPress: () => store.setChannel(t, "toCr", !store.state.channels[t].toCr), aria: (s) => `TAPE IN goes ${s.channels[t].toCr ? "to the CR/PHONES only" : "to the MAIN mix"}` })
           : null,
         def.tape.routing === "switch"
-          ? button(view, { label: def.tape.toMainLabel || `${def.tape.label} TO MAIN`, get: (s) => s.channels[t].toMain, onPress: () => store.setChannel(t, "toMain", !store.state.channels[t].toMain), aria: (s) => `${def.tape.toMainLabel || `${def.tape.label} TO MAIN`}: ${s.channels[t].toMain ? "on, in the main mix" : "off (hear it with the C-R SOURCE TAPE)"}` })
+          ? button(view, { label: def.tape.toMainLabel || `${def.tape.label} TO MAIN`, get: (s) => s.channels[t].toMain, onPress: () => store.setChannel(t, "toMain", !store.state.channels[t].toMain), aria: (s) => translate("ui.compactTapeMain", "{label}: {state}", { label: def.tape.toMainLabel || `${def.tape.label} TO MAIN`, state: s.channels[t].toMain ? translate("ui.stateMainOn", "on, in the main mix") : translate("ui.compactTapeOff", "off (hear it with the C-R SOURCE TAPE)") }) })
           : null,
         def.tape.routing === "crOnly" ? Object.assign(document.createElement("p"), { className: "c16-note", textContent: "Heard through C-R/PHONES (SOURCE: TAPE)" }) : null,
       ),

@@ -213,7 +213,7 @@ function display(view, def, ui, rerender) {
           row(
             "dg-send",
             knob(view, { label: def.sends[sid].label, sheetLabel: () => translate("ui.channelSendSheet", "Ch {channel} {bus} send", { channel: c.label, bus: def.sends[sid].label }), defaultValue: 0, tone: def.buses[sid].fx ? "eq" : "aux1", format: lawFormat(LAWS[def.sends[sid].law]), onInput: (v) => store.setChannel(i, `sends.${sid}`, v) }, (s) => ch(s).sends[sid]),
-            button(view, { label: "PRE", tone: "pfl", get: (s) => ch(s).pres[sid], onPress: () => store.setChannel(i, `pres.${sid}`, !ch(store.state).pres[sid]), aria: (s) => `Ch ${c.label} ${def.sends[sid].label}: ${ch(s).pres[sid] ? "PRE (pre-fader)" : "POST (post-fader)"}` }),
+            button(view, { label: "PRE", tone: "pfl", get: (s) => ch(s).pres[sid], onPress: () => store.setChannel(i, `pres.${sid}`, !ch(store.state).pres[sid]), aria: (s) => translate("ui.y96SendMode", "Ch {channel} {send}: {state}", { channel: c.label, send: def.sends[sid].label, state: ch(s).pres[sid] ? translate("ui.y96Pre", "PRE (pre-fader)") : translate("ui.y96Post", "POST (post-fader)") }) }),
           ),
         ),
       ),
@@ -292,7 +292,7 @@ function channelStrip(view, def, i, ui, rerender) {
   const sel = el("button", `dg-sel${ui.sel === i ? " on" : ""}`, "SEL");
   sel.type = "button";
   sel.setAttribute("aria-pressed", String(ui.sel === i));
-  sel.setAttribute("aria-label", `Select channel ${c.label}`);
+  sel.setAttribute("aria-label", translate("ui.y96SelectChannel", "Select channel {channel}", { channel: c.label }));
   sel.addEventListener("click", () => {
     ui.sel = i;
     rerender();
@@ -301,7 +301,7 @@ function channelStrip(view, def, i, ui, rerender) {
   const control = sid
     ? fader(view, { label: "", sheetLabel: () => translate("ui.channelSendSheet", "Ch {channel} {bus} send", { channel: c.label, bus: def.sends[sid].label }), defaultValue: 0, tone: def.buses[sid].fx ? "eq" : "aux1", format: lawFormat(LAWS[def.sends[sid].law]), get: (s) => ch(s).sends[sid], onInput: (v) => store.setChannel(i, `sends.${sid}`, v) })
     : fader(view, { label: "", sheetLabel: `Ch ${c.label} fader`, format: lawFormat(levelLaw(def)), get: (s) => ch(s).level, onInput: (v) => store.setChannel(i, "level", v) });
-  const solo = button(view, { label: "SOLO", tone: "pfl", get: (s) => ch(s).solo, onPress: () => store.setChannel(i, "solo", !ch(store.state).solo), aria: (s) => `Channel ${c.label} SOLO: ${ch(s).solo ? "on" : "off"}` });
+  const solo = button(view, { label: "SOLO", tone: "pfl", get: (s) => ch(s).solo, onPress: () => store.setChannel(i, "solo", !ch(store.state).solo), aria: (s) => translate("ui.y96Solo", "Channel {channel} SOLO: {state}", { channel: c.label, state: ch(s).solo ? translate("ui.stateOn", "on") : translate("ui.stateOff", "off") }) });
   // ON is lit while the channel is on: the opposite of a MUTE key.
   const onKey = button(view, { label: "ON", tone: "on", small: false, get: (s) => ch(s).enabled, onPress: () => store.setChannel(i, "enabled", !ch(store.state).enabled), aria: (s) => `Channel ${c.label} ON: ${ch(s).enabled ? "lit, the channel is on" : "dark, the channel is off"}` });
   view.bindings.push({ kind: "fn", run: (s) => strip.classList.toggle("is-muted", !ch(s).enabled) });

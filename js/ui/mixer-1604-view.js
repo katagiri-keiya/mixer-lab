@@ -33,7 +33,7 @@ export function render1604(view) {
   const strips = document.createElement("div");
   strips.className = "mixer-strips";
   strips.setAttribute("role", "group");
-  strips.setAttribute("aria-label", "Channels 1 to 16");
+  strips.setAttribute("aria-label", `${translate("ui.ariaChannels", "Channels")} 1–16`);
   for (let i = 0; i < CR.CHANNELS; i++) strips.appendChild(buildStrip(view, i));
   surface.append(strips, buildMaster(view));
   view.root.appendChild(surface);
@@ -83,7 +83,7 @@ function buildStrip(view, i) {
   const el = document.createElement("section");
   el.className = "strip c16-strip";
   el.dataset.channel = String(n);
-  el.setAttribute("aria-label", `Channel ${n}`);
+  el.setAttribute("aria-label", translate("ui.ariaChannel", "Channel {channel}", { channel: n }));
 
   const head = document.createElement("button");
   head.type = "button";
@@ -120,14 +120,14 @@ function buildStrip(view, i) {
     tone: "pfl",
     get: (s) => ch(s).pre,
     onPress: toggle("pre", (s) => ch(s).pre),
-    aria: (s) => `PRE, channel ${n}: AUX 1 and 2 are ${ch(s).pre ? "pre-fader (before EQ, MUTE and fader)" : "post-fader"}`,
+    aria: (s) => translate("ui.cr1604Pre", "PRE, channel {channel}: AUX 1 and 2 are {state}", { channel: n, state: ch(s).pre ? translate("ui.cr1604PreOn", "pre-fader (before EQ, MUTE and fader)") : translate("ui.cr1604PreOff", "post-fader") }),
   });
   const shift = button(view, {
     label: "5/6 SHIFT",
     tone: "pfl",
     get: (s) => ch(s).shift,
     onPress: toggle("shift", (s) => ch(s).shift),
-    aria: (s) => `5/6 SHIFT, channel ${n}: AUX 3 and 4 knobs feed AUX SENDS ${ch(s).shift ? "5 and 6" : "3 and 4"}`,
+    aria: (s) => translate("ui.cr1604Shift", "5/6 SHIFT, channel {channel}: AUX 3 and 4 knobs feed AUX SENDS {sends}", { channel: n, sends: ch(s).shift ? "5 and 6" : "3 and 4" }),
   });
   const freq = knob(
     view,
@@ -155,7 +155,7 @@ function buildStrip(view, i) {
     small: false,
     get: (s) => !ch(s).enabled,
     onPress: () => store.setChannel(i, "enabled", !ch(store.state).enabled),
-    aria: (s) => `MUTE channel ${n}: ${ch(s).enabled ? "off" : "on, cut from L-R, subgroups and post sends"}`,
+    aria: (s) => translate("ui.cr1604Mute", "MUTE channel {channel}: {state}", { channel: n, state: ch(s).enabled ? translate("ui.stateOff", "off") : translate("ui.cr1604MuteOn", "on, cut from L-R, subgroups and post sends") }),
   });
   const ol = led("led-ol", "OL");
   const sig = led("led-sig", "−20");
@@ -167,14 +167,14 @@ function buildStrip(view, i) {
       tone: "assign",
       get: (s) => ch(s).assign[k],
       onPress: () => store.setChannel(i, `assign.${k}`, !ch(store.state).assign[k]),
-      aria: (s) => `Channel ${n} assigned to ${label}: ${onOff(ch(s).assign[k])}`,
+      aria: (s) => translate("ui.ariaMainAssign", "Channel {channel} {label}: {state}", { channel: n, label: `assigned to ${label}`, state: onOff(ch(s).assign[k]) }),
     });
   const solo = button(view, {
     label: "SOLO",
     tone: "pfl",
     get: (s) => ch(s).solo,
     onPress: toggle("solo", (s) => ch(s).solo),
-    aria: (s) => `SOLO channel ${n}: ${onOff(ch(s).solo)}`,
+    aria: (s) => translate("ui.ariaSolo", "Channel {channel} SOLO: {state}", { channel: n, state: onOff(ch(s).solo) }),
   });
   const level = fader(view, { label: "", sheetLabel: `Ch ${n} fader`, get: (s) => ch(s).level, onInput: set("level") });
 

@@ -23,7 +23,7 @@ export function procOn(view, def, i, key, label, what) {
   return button(view, { label, tone: "assign", get: isOn, onPress: () => view.store.setChannel(i, key, !isOn(view.store.state)), aria: (s) => {
     const channel = def.channels[i].label;
     const on = isOn(s);
-    if (key !== "compOn") return `Channel ${channel} ${what}: ${on ? "on" : "off, bypassed"}`;
+    if (key !== "compOn") return translate("ui.ariaEq", "Channel {channel} {what}: {state}", { channel, what, state: on ? translate("ui.stateOn", "on") : translate("ui.stateBypassed", "off, bypassed") });
     return on
       ? translate("ui.compButtonOn", "Channel {channel} compressor: on", { channel })
       : translate("ui.compButtonOff", "Channel {channel} compressor: off, bypassed", { channel });
@@ -104,7 +104,7 @@ export function renderDigital(view, def) {
   // ---------- fader bank ----------
   const bank = el("div", "mixer-strips dg-bank");
   bank.setAttribute("role", "group");
-  bank.setAttribute("aria-label", `Channels: ${page.label}`);
+  bank.setAttribute("aria-label", translate("ui.ariaChannels", "Channels") + `: ${page.label}`);
   def.channels.forEach((_, i) => bank.appendChild(buildStrip(view, def, i, ui, rerender)));
   bank.appendChild(buildMasterStrip(view, def, ui));
 
@@ -146,7 +146,7 @@ function buildStrip(view, def, i, ui, rerender) {
   const ch = (s) => s.channels[i];
   const flip = (key) => () => store.setChannel(i, key, !ch(store.state)[key]);
   const strip = el("section", `strip dg-strip${c.kind === "stereo" ? " is-stereo" : ""}${ui.sel === i ? " is-sel" : ""}`);
-  strip.setAttribute("aria-label", `Channel ${n}`);
+  strip.setAttribute("aria-label", translate("ui.ariaChannel", "Channel {channel}", { channel: n }));
 
   const head = el("button", "strip-head");
   head.type = "button";
@@ -157,7 +157,7 @@ function buildStrip(view, def, i, ui, rerender) {
   const sel = el("button", `dg-sel${ui.sel === i ? " on" : ""}`, "SEL");
   sel.type = "button";
   sel.setAttribute("aria-pressed", String(ui.sel === i));
-  sel.setAttribute("aria-label", `Select channel ${n} to edit it`);
+  sel.setAttribute("aria-label", translate("ui.ariaSelectChannel", "Select channel {channel} to edit it", { channel: n }));
   sel.addEventListener("click", () => {
     if (ui.sel === i) return;
     ui.sel = i;
@@ -182,7 +182,7 @@ function buildStrip(view, def, i, ui, rerender) {
       get: (s) => ch(s).gainDb,
       onInput: (v) => store.setChannel(i, "gainDb", v),
     });
-    extra = def.phantom.channels.includes(i) ? button(view, { label: def.phantom.label, tone: "phantom", get: (s) => ch(s).phantom, onPress: flip("phantom"), aria: (s) => `Channel ${n} 48V: ${ch(s).phantom ? "on" : "off"}` }) : null;
+    extra = def.phantom.channels.includes(i) ? button(view, { label: def.phantom.label, tone: "phantom", get: (s) => ch(s).phantom, onPress: flip("phantom"), aria: (s) => translate("ui.aria48v", "Channel {channel} 48V: {state}", { channel: n, state: ch(s).phantom ? translate("ui.stateOn", "on") : translate("ui.stateOff", "off") }) }) : null;
   } else {
     const sid = ui.page; // the send into this bus has the same id on the Ui16
     const send = def.sends[sid];
@@ -193,12 +193,12 @@ function buildStrip(view, def, i, ui, rerender) {
         tone: "pfl",
         get: (s) => ch(s).pres[sid],
         onPress: () => store.setChannel(i, `pres.${sid}`, !ch(store.state).pres[sid]),
-        aria: (s) => `Channel ${n} ${send.label} send: ${ch(s).pres[sid] ? "PRE, ignores the MIX fader" : "POST, follows the MIX fader"}`,
+        aria: (s) => translate("ui.ariaSendMode", "Channel {channel} {send} send: {state}", { channel: n, send: send.label, state: ch(s).pres[sid] ? translate("ui.statePre", "PRE, ignores the MIX fader") : translate("ui.statePost", "POST, follows the MIX fader") }),
       });
   }
 
-  const mute = button(view, { label: "MUTE", tone: "mute", small: false, get: (s) => !ch(s).enabled, onPress: () => store.setChannel(i, "enabled", !ch(store.state).enabled), aria: (s) => `Channel ${n} MUTE: ${ch(s).enabled ? "off" : "on, out of every mix"}` });
-  const solo = button(view, { label: "SOLO", tone: "pfl", get: (s) => ch(s).solo, onPress: flip("solo"), aria: (s) => `Channel ${n} SOLO: ${ch(s).solo ? "on, in the PHONES" : "off"}` });
+  const mute = button(view, { label: "MUTE", tone: "mute", small: false, get: (s) => !ch(s).enabled, onPress: () => store.setChannel(i, "enabled", !ch(store.state).enabled), aria: (s) => translate("ui.ariaMute", "Channel {channel} MUTE: {state}", { channel: n, state: ch(s).enabled ? translate("ui.stateOff", "off") : translate("ui.stateMuteOn", "on, out of every mix") }) });
+  const solo = button(view, { label: "SOLO", tone: "pfl", get: (s) => ch(s).solo, onPress: flip("solo"), aria: (s) => translate("ui.ariaSolo", "Channel {channel} SOLO: {state}", { channel: n, state: ch(s).solo ? translate("ui.stateSoloOn", "on, in the PHONES") : translate("ui.stateOff", "off") }) });
   view.bindings.push({ kind: "fn", run: (s) => strip.classList.toggle("is-muted", !ch(s).enabled) });
 
   strip.append(head, sel, row("dg-extra", extra), row("dg-fader", control, meterBar(view, i)), row("dg-btns", mute, solo));
@@ -239,16 +239,16 @@ export function buildSelPanel(view, def, ui, rerender) {
   const set = (key) => (v) => store.setChannel(i, key, v);
   const flip = (key) => () => store.setChannel(i, key, !ch(store.state)[key]);
   const panel = el("section", "dg-panel");
-  panel.setAttribute("aria-label", `Selected channel ${n}`);
+  panel.setAttribute("aria-label", translate("ui.ariaSelectedChannel", "Selected channel {channel}", { channel: n }));
 
   const title = el("h4", "dg-panel-title");
   // The name comes from the channel's head (filled from the patch just before this runs).
   view.bindings.push({ kind: "fn", run: () => (title.textContent = `CH ${n} · ${view.dgHeads[i]?.querySelector(".strip-name")?.textContent || "—"}`) });
   const prev = el("button", "dg-step", "‹");
   const next = el("button", "dg-step", "›");
-  for (const [b, d, label] of [[prev, -1, "Previous channel"], [next, 1, "Next channel"]]) {
+  for (const [b, d, key, fallback] of [[prev, -1, "ui.ariaPreviousChannel", "Previous channel"], [next, 1, "ui.ariaNextChannel", "Next channel"]]) {
     b.type = "button";
-    b.setAttribute("aria-label", label);
+    b.setAttribute("aria-label", translate(key, fallback));
     b.addEventListener("click", () => {
       ui.sel = (ui.sel + d + def.channels.length) % def.channels.length;
       rerender();
@@ -278,9 +278,9 @@ export function buildSelPanel(view, def, ui, rerender) {
     section(
       "INPUT",
       knob(view, { label: "GAIN", sheetLabel: `Ch ${n} gain`, min: c.gain.min, max: c.gain.max, step: 0.5, defaultValue: c.gain.min, tone: "gain", size: undefined, format: (v) => `${v > 0 ? "+" : ""}${Math.round(v)} dB`, onInput: set("gainDb") }, (s) => ch(s).gainDb),
-      def.phantom.channels.includes(i) ? button(view, { label: def.phantom.label, tone: "phantom", get: (s) => ch(s).phantom, onPress: flip("phantom"), aria: (s) => `Channel ${n} 48V: ${ch(s).phantom ? "on" : "off"}` }) : null,
-      c.polarity ? button(view, { label: "Ø", get: (s) => ch(s).polarity, onPress: flip("polarity"), aria: (s) => `Channel ${n} polarity: ${ch(s).polarity ? "reversed" : "normal"}` }) : null,
-      c.hiZ ? button(view, { label: "Hi-Z", get: (s) => ch(s).hiZ, onPress: flip("hiZ"), aria: (s) => `Channel ${n} Hi-Z: ${ch(s).hiZ ? "on" : "off"}` }) : null,
+      def.phantom.channels.includes(i) ? button(view, { label: def.phantom.label, tone: "phantom", get: (s) => ch(s).phantom, onPress: flip("phantom"), aria: (s) => translate("ui.aria48v", "Channel {channel} 48V: {state}", { channel: n, state: ch(s).phantom ? translate("ui.stateOn", "on") : translate("ui.stateOff", "off") }) }) : null,
+      c.polarity ? button(view, { label: "Ø", get: (s) => ch(s).polarity, onPress: flip("polarity"), aria: (s) => translate("ui.ariaPolarity", "Channel {channel} polarity: {state}", { channel: n, state: ch(s).polarity ? translate("ui.stateReversed", "reversed") : translate("ui.stateNormal", "normal") }) }) : null,
+      c.hiZ ? button(view, { label: "Hi-Z", get: (s) => ch(s).hiZ, onPress: flip("hiZ"), aria: (s) => translate("ui.ariaHiZ", "Channel {channel} Hi-Z: {state}", { channel: n, state: ch(s).hiZ ? translate("ui.stateOn", "on") : translate("ui.stateOff", "off") }) }) : null,
       c.hpf ? knob(view, { label: "HPF", sheetLabel: () => translate("ui.channelHpfSheet", "Ch {channel} high-pass", { channel: n }), defaultValue: 0, tone: "eq", format: (v) => (v <= 0.02 ? "off" : `${hz(c.hpf.min + (c.hpf.max - c.hpf.min) * Math.max(0, (v - 0.05) / 0.95))} Hz`), onInput: set("hpf") }, (s) => ch(s).hpf) : null,
     ),
   );
@@ -328,13 +328,13 @@ export function buildSelPanel(view, def, ui, rerender) {
     return row(
       "dg-send",
       knob(view, { label: d.label, sheetLabel: `Ch ${n} ${d.label} send`, defaultValue: 0, tone: def.buses[sid]?.fx ? "eq" : "aux1", format: lawFormat(LAWS[d.law]), onInput: set(`sends.${sid}`) }, (s) => ch(s).sends[sid]),
-      d.tap === "each" ? button(view, { label: "PRE", tone: "pfl", get: (s) => ch(s).pres[sid], onPress: () => store.setChannel(i, `pres.${sid}`, !ch(store.state).pres[sid]), aria: (s) => `Channel ${n} ${d.label}: ${ch(s).pres[sid] ? "PRE" : "POST"}` }) : null,
+      d.tap === "each" ? button(view, { label: "PRE", tone: "pfl", get: (s) => ch(s).pres[sid], onPress: () => store.setChannel(i, `pres.${sid}`, !ch(store.state).pres[sid]), aria: (s) => translate("ui.ariaSendMode", "Channel {channel} {send} send: {state}", { channel: n, send: d.label, state: ch(s).pres[sid] ? "PRE" : "POST" }) }) : null,
     );
   });
   panel.appendChild(
     section(
       "PAN & SENDS",
-      def.lrSwitch ? button(view, { label: lrLabel, tone: "assign", get: (s) => ch(s).lr !== false, onPress: () => store.setChannel(i, "lr", ch(store.state).lr === false), aria: (s) => `Channel ${n} ${lrLabel}: ${ch(s).lr !== false ? "on, in the main mix" : "off, not in the main mix"}` }) : null,
+      def.lrSwitch ? button(view, { label: lrLabel, tone: "assign", get: (s) => ch(s).lr !== false, onPress: () => store.setChannel(i, "lr", ch(store.state).lr === false), aria: (s) => translate("ui.ariaMainAssign", "Channel {channel} {label}: {state}", { channel: n, label: lrLabel, state: ch(s).lr !== false ? translate("ui.stateMainOn", "on, in the main mix") : translate("ui.stateMainOff", "off, not in the main mix") }) }) : null,
       def.mc && c.kind !== "stereo" ? knob(view, { label: "M/C", sheetLabel: () => translate("ui.mcSendSheet", "Ch {channel} MONO/CENTER send", { channel: n }), defaultValue: 0, tone: "aux1", format: lawFormat(LAWS.level), onInput: set("mc") }, (s) => ch(s).mc) : null,
       knob(view, { label: c.kind === "stereo" ? "BAL" : "PAN", sheetLabel: `Ch ${n} pan`, min: -1, max: 1, step: 0.02, defaultValue: 0, bipolar: true, tone: "pan", format: formatPan, onInput: set("pan") }, (s) => ch(s).pan),
       ...sendKnobs,
