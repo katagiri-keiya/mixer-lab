@@ -902,6 +902,11 @@ Object.assign(uiJa, {
   fineIncrease: "値を上げる",
   listenSpotSilent: "{place}（{label}、{status}）",
   listenMainMix: "MAINミックス",
+  listenSingerWedge: "ボーカル用フロアモニター",
+  listenDrummerWedge: "ドラム用フロアモニター",
+  listenWedge: "フロアモニター",
+  listenWedgeNumber: "フロアモニター{number}",
+  listenSpeakerLeft: "左スピーカー", listenSpeakerCenter: "中央スピーカー", listenSpeakerRight: "右スピーカー",
 });
 
 Object.assign(uiEn, {

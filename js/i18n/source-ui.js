@@ -1,6 +1,8 @@
 export const sourceEn = {};
 const filmCondenser = "スタンドに取り付けた小口径コンデンサーマイク";
 export const sourceJa = {
+  "pno-l": { name: "ピアノ用マイクL（低音側）", device: "ピアノ内部のマイク（低音側）" },
+  "pno-r": { name: "ピアノ用マイクR（高音側）", device: "ピアノ内部のマイク（高音側）" },
   "film-cello": { name: "チェロ（入力4）", device: filmCondenser, note: "チェロ用のスポットマイクです。ラボではFTWの弦楽器が代わりに鳴ります。" },
   "film-horn": { name: "トランペット／ホルン（入力7）", device: filmCondenser, note: "トランペット／ホルン用のスポットマイクです。ラボで代用するFTWの金管楽器は16〜17小節のみ鳴ります。" },
   "film-vibes": { name: "ビブラフォン（入力10）", device: filmCondenser, note: "ビブラフォン用マイク2本のうちの1本（Vibes Hi）です。ラボではFTWのパーカッションが代わりに鳴ります。" },

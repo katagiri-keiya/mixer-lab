@@ -17,9 +17,21 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 const GENERIC = ["main", "aux1", "aux2", "pfl"];
 const SOURCE_NAMES = { main: "MAIN MIX", subs12: "SUBS 1-2", subs34: "SUBS 3-4", tape: "TAPE", alt: "ALT 3-4" };
 const ALWAYS = ["main", "aux1", "aux2", "alt", "monitor", "phones"];
+const localizeListenText = (text) => {
+  if (language() !== "ja") return text;
+  const value = String(text);
+  if (/singer.?s wedge/i.test(value)) return translate("ui.listenSingerWedge", "singer's wedge");
+  if (/drummer.?s wedge/i.test(value)) return translate("ui.listenDrummerWedge", "drummer's wedge");
+  const numbered = /wedge\s+(\d+)\s+\((left|center|right)\)/i.exec(value);
+  if (numbered) {
+    const side = { left: "ui.listenSpeakerLeft", center: "ui.listenSpeakerCenter", right: "ui.listenSpeakerRight" }[numbered[2].toLowerCase()];
+    return `${translate("ui.listenWedgeNumber", "wedge {number}", { number: numbered[1] })}（${translate(side, numbered[2])}）`;
+  }
+  return value.replace(/\bwedge\b/gi, translate("ui.listenWedge", "wedge"));
+};
 const endpointName = (devices, id) => {
   const device = devices.get(id);
-  const name = device?.short || device?.label || id;
+  const name = localizeListenText(device?.short || device?.label || id);
   return id === "hp12u" ? translate("ui.filmHeadphonesShort", name) : name;
 };
 
@@ -83,7 +95,7 @@ export class ListenBar {
     if (dest === "pfl") return "PFL";
     if (dest === "phones") return "PHONES";
     if (dest === "rec") return "RECORDER";
-    return t[dest] || dest;
+    return localizeListenText(t[dest] || dest);
   }
 
   render() {
