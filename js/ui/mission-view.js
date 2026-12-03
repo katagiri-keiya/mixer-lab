@@ -423,7 +423,7 @@ export class MissionView {
       </div>
       <div class="mission-more" ${this.more ? "" : "hidden"}>
         ${seq.theme ? `<p class="mission-concept"><strong>${esc(topicText(seq.theme, "title"))}:</strong> ${esc(topicText(seq.theme, "concept"))}</p>` : ""}
-        <section class="music" aria-label="Band audio"></section>
+        <section class="music" aria-label="${esc(translate("ui.musicBandAudioLabel", "Band audio"))}"></section>
       </div>
     </div>`;
     this.renderHints();
@@ -445,7 +445,7 @@ export class MissionView {
       <div class="mission-head">
         <button type="button" class="mission-theme" data-act="drawer" title="${esc(translate("ui.missionTopicPickerTitle", "Every topic and scenario"))}"><span class="mt-label">${translate("ui.freePlay", "Free play")}</span><span class="mt-step">${translate("ui.freePlayNoGoals", "no goals")}</span></button>
         <div class="mission-title">
-          <label class="free-pick"><span>Console</span>
+          <label class="free-pick"><span>${translate("ui.freePlayConsoleLabel", "Console")}</span>
             <select class="free-console" aria-label="${esc(translate("ui.freePlayConsole", "Free play console"))}">${FREE_CONSOLES.map((id) => `<option value="${id}" ${id === skinId ? "selected" : ""}>${esc(skinName(id))}</option>`).join("")}</select></label>
         </div>
         <div class="mission-nav">
@@ -455,7 +455,7 @@ export class MissionView {
       </div>
       <p class="mission-prompt">${esc(fillTerms(prompt, t))}</p>
       <p class="mission-goal"><strong>${translate("ui.freePlayTry", "Try:")}</strong> ${esc(fillTerms(translate(goalKey, def.goal), t))}</p>
-      <section class="music" aria-label="Band audio"></section>
+      <section class="music" aria-label="${esc(translate("ui.musicBandAudioLabel", "Band audio"))}"></section>
     </div>`;
     this.renderMusic();
   }
@@ -640,10 +640,10 @@ export class MissionView {
     const songOpt = (sg) => `<button type="button" role="radio" class="chip music-chip ${sg.id === song.id ? "active" : ""}" aria-checked="${sg.id === song.id}" data-act="song" data-song="${esc(sg.id)}">${esc(sg.title)} <small>${esc(sg.artist)}</small></button>`;
     const len = clock(duration);
     box.innerHTML = `
-      <div class="music-modes" role="radiogroup" aria-label="Song"><span class="music-title">Song</span>
+      <div class="music-modes" role="radiogroup" aria-label="${esc(translate("ui.musicSongLabel", "Song"))}"><span class="music-title">${translate("ui.musicSongLabel", "Song")}</span>
         ${songs.map(songOpt).join("")}
       </div>
-      <div class="music-modes" role="radiogroup" aria-label="Band audio"><span class="music-title">Band audio</span>
+      <div class="music-modes" role="radiogroup" aria-label="${esc(translate("ui.musicBandAudioLabel", "Band audio"))}"><span class="music-title">${translate("ui.musicBandAudioLabel", "Band audio")}</span>
         ${sections.map((s) => opt(s.id, sectionLabel(s), sectionBars(s))).join("")}${opt("full", translate("ui.musicFull", "Full song"), len)}
       </div>
       <div class="music-pos" ${mode === "full" ? "" : "hidden"}>
